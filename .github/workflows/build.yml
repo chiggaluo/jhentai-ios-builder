@@ -36,7 +36,7 @@ jobs:
           test -f lib/src/service/gallery_favorite_service.dart
           grep -q 'initialThumbnailTargetCount = 100' lib/src/pages/details/details_page_logic.dart
           grep -q 'batchToggleMarkSelectedGalleries' lib/src/pages/base/base_page_logic.dart
-          grep -q "Icon(Icons.casino), label: 'randomPool'" lib/src/pages/layout/mobile_v2/mobile_layout_page_v2.dart
+          grep -q "Icon(Icons.casino), label: 'randomPool'" lib/src/pages/layout/mobile_v2/mobile_bottom_navigation_bar.dart
           grep -q 'cardHighlightStyle(CardHighlightKind.favorite)' lib/src/widget/eh_gallery_card_state_frame.dart
           grep -q 'findQuickSearchMatchedTags' lib/src/service/quick_search_service.dart
           grep -q 'buildQuickSearchMatchHint' lib/src/pages/details/details_page.dart
