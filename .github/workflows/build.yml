@@ -20,8 +20,8 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/ci
           exec > >(tee -a /tmp/ci/build.log) 2>&1
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/Sp64gB959i"
-          echo "168cc0eb4c9d8ffd77c1435428a4ba64819660f00634a4b6b0bd9d97d2e1c301  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/AtEAvBNfaC"
+          echo "3099c14aa4476551757fc096671d74b14fd014ee06d62efbfac42ce913ecf858  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
           gunzip -c /tmp/jh-custom.patch.gz > /tmp/jh-custom.patch
           wc -l /tmp/jh-custom.patch
 
@@ -39,6 +39,8 @@ jobs:
           grep -q "Icon(Icons.casino), label: 'randomPool'" lib/src/pages/layout/mobile_v2/mobile_bottom_navigation_bar.dart
           grep -q 'cardHighlightStyle(CardHighlightKind.favorite)' lib/src/widget/eh_gallery_card_state_frame.dart
           grep -q 'findQuickSearchMatchedTags' lib/src/service/quick_search_service.dart
+          grep -Fq 'return key == normalizedKeyword || translated == normalizedKeyword || namespaced == normalizedKeyword;' lib/src/service/quick_search_service.dart
+          test -f test/quick_search_tag_exact_match_test.dart
           grep -q 'buildQuickSearchMatchHint' lib/src/pages/details/details_page.dart
           test -f lib/src/pages/setting/style/card_highlight_style_page.dart
           test -f lib/src/widget/eh_back_button.dart
@@ -130,7 +132,7 @@ jobs:
         with:
           tag_name: ios-build-${{ github.run_number }}
           name: JHenTai custom iOS IPA ${{ steps.package.outputs.ipa_name }}
-          body: Custom JHenTai unsigned iOS IPA built from custom source patch.
+          body: Custom JHenTai unsigned iOS IPA built from custom source patch with exact local tag-matching fix.
           files: build/${{ steps.package.outputs.ipa_name }}
           prerelease: true
           fail_on_unmatched_files: true
