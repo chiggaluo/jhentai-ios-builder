@@ -20,8 +20,8 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/ci
           exec > >(tee -a /tmp/ci/build.log) 2>&1
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/AtEAvBNfaC"
-          echo "3099c14aa4476551757fc096671d74b14fd014ee06d62efbfac42ce913ecf858  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/WKwCvUgtMa"
+          echo "7652f84d7484013e66e3ca1fbc52775c4e69d00614ec276b90c79160e2f66ee1  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
           gunzip -c /tmp/jh-custom.patch.gz > /tmp/jh-custom.patch
           wc -l /tmp/jh-custom.patch
 
