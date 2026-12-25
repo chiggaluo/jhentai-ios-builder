@@ -15,16 +15,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download upstream and apply custom patch
+      - name: Download custom source patch
         run: |
           set -euo pipefail
           mkdir -p /tmp/ci
           exec > >(tee -a /tmp/ci/build.log) 2>&1
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/Sp64gB959i"
+          echo "168cc0eb4c9d8ffd77c1435428a4ba64819660f00634a4b6b0bd9d97d2e1c301  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
+          gunzip -c /tmp/jh-custom.patch.gz > /tmp/jh-custom.patch
+          wc -l /tmp/jh-custom.patch
+
+      - name: Download upstream and apply custom patch
+        run: |
+          set -euo pipefail
+          exec >> /tmp/ci/build.log 2>&1
           curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-upstream.tar.gz "https://github.com/jiangtian616/JHenTai/archive/f6996bb9ef6f18a695c512b58f9d94c757d5ec52.tar.gz"
           tar -xzf /tmp/jh-upstream.tar.gz --strip-components=1
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/rUOKSWB6V3"
-          echo "203ccb9fffd381088bd00c9ca8c01af87245841d039b8cb926d14acfe1f8cd3b  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
-          gunzip -c /tmp/jh-custom.patch.gz > /tmp/jh-custom.patch
           git apply --whitespace=nowarn /tmp/jh-custom.patch
           grep -q '^version: 8.0.18+345' pubspec.yaml
           test -f lib/src/service/gallery_favorite_service.dart
@@ -35,6 +41,14 @@ jobs:
           grep -q 'findQuickSearchMatchedTags' lib/src/service/quick_search_service.dart
           grep -q 'buildQuickSearchMatchHint' lib/src/pages/details/details_page.dart
           test -f lib/src/pages/setting/style/card_highlight_style_page.dart
+          test -f lib/src/widget/eh_back_button.dart
+          test -f lib/src/widget/eh_publish_time_row.dart
+          test -f lib/src/widget/eh_tag_local_action_dialog.dart
+          grep -q 'findQuickSearchNamesForTags' lib/src/service/quick_search_service.dart
+          grep -q 'buildGalleryTagBlockRule' lib/src/service/local_block_rule_service.dart
+          grep -q 'EHPublishTimeRow' lib/src/pages/details/details_page.dart
+          grep -q 'isLoadingScroll2TopAction' lib/src/mixin/scroll_to_top_logic_mixin.dart
+          grep -q 'buildScroll2TopLoadingIndicator' lib/src/pages/base/base_page.dart
           echo "Custom JHenTai source ready"
 
       - name: Setup Flutter
@@ -47,7 +61,7 @@ jobs:
       - name: Flutter version and pub get
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           flutter --version
           git config --global core.longpaths true
           flutter pub get
@@ -55,14 +69,14 @@ jobs:
       - name: Precache iOS artifacts
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           flutter precache --ios
 
       - name: Pod install
         working-directory: ios
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           pod --version
           rm -rf Pods Podfile.lock
           pod install --repo-update || pod install
@@ -70,28 +84,28 @@ jobs:
       - name: Resolve Swift packages
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           xcodebuild -version
           xcodebuild -resolvePackageDependencies -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release
 
       - name: Build iOS (no codesign)
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           flutter build ios -t lib/src/main.dart --release --no-codesign
           ls -ld build/ios/iphoneos/Runner.app
 
       - name: Thin payload
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           if [ -f thin-payload.sh ]; then sh thin-payload.sh build/ios/iphoneos/Runner.app || true; fi
 
       - name: Package IPA
         id: package
         run: |
           set -euo pipefail
-          exec > >(tee -a /tmp/ci/build.log) 2>&1
+          exec >> /tmp/ci/build.log 2>&1
           VERSION=$(grep -m1 '^version:' pubspec.yaml | sed 's/^version:[[:space:]]*//' | tr -d '\r')
           IPA_NAME="JHenTai_${VERSION}_unsigned.ipa"
           rm -rf build/Payload build/"$IPA_NAME"
