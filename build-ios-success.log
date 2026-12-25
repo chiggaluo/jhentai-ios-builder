@@ -1,4 +1,5 @@
 /tmp/jh-custom.patch.gz: OK
+   15817 /tmp/jh-custom.patch
 Custom JHenTai source ready
 Flutter 3.44.8 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision 058e0af2c2 (5 months ago) • 2026-07-23 10:56:21 -0700
@@ -190,6 +191,7 @@ Command line invocation:
     /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -resolvePackageDependencies -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release
 
 Resolve Package Graph
+2026-12-25 14:36:50.135 xcodebuild[4019:18735]  IDEDownloadableMetalToolchainCoordinator: Failed to remount the Metal Toolchain: Mount failed because of dissent: Mount is still un use. Reason: a device is (already) in use (kDAReturnBusy)
 
 Fetching from https://github.com/simolus3/CSQLite.git
 
@@ -199,26 +201,26 @@ Checking out a8d28afef08ad8faa4ee9ef7845f61c2e8ac5810 of package ‘CSQLite’
 
 
 Resolved source packages:
+  FlutterGeneratedPluginSwiftPackage: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage
+  CSQLite: https://github.com/simolus3/CSQLite.git @ a8d28af
+  local_auth_darwin: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/local_auth_darwin-1.6.1 @ local
+  device_info_plus: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/device_info_plus-11.1.0 @ local
+  path_provider_foundation: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/path_provider_foundation-2.5.1 @ local
   FlutterFramework: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework @ local
   battery_plus: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/battery_plus-6.2.0 @ local
-  sqlite3_flutter_libs: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/sqlite3_flutter_libs-0.5.32 @ local
-  video_player_avfoundation: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/video_player_avfoundation-2.12.1 @ local
-  device_info_plus: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/device_info_plus-11.1.0 @ local
-  local_auth_darwin: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/local_auth_darwin-1.6.1 @ local
-  just_audio: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/just_audio-0.9.46 @ local
-  audio_session: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/audio_session-0.1.25 @ local
-  webview_flutter_wkwebview: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/webview_flutter_wkwebview-3.26.2 @ local
-  sqflite_darwin: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/sqflite_darwin-2.4.6 @ local
-  FlutterGeneratedPluginSwiftPackage: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage
   permission_handler_apple: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/permission_handler_apple-9.7.0 @ local
-  saver_gallery: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/saver_gallery-5.1.0 @ local
+  sqflite_darwin: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/sqflite_darwin-2.4.6 @ local
+  sqlite3_flutter_libs: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/sqlite3_flutter_libs-0.5.32 @ local
   pasteboard: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/pasteboard-0.5.0 @ local
-  CSQLite: https://github.com/simolus3/CSQLite.git @ a8d28af
-  url_launcher_ios: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/url_launcher_ios-6.4.2 @ local
+  just_audio: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/just_audio-0.9.46 @ local
+  saver_gallery: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/saver_gallery-5.1.0 @ local
+  audio_session: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/audio_session-0.1.25 @ local
   share_plus: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/share_plus-10.1.1 @ local
-  path_provider_foundation: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/path_provider_foundation-2.5.1 @ local
+  url_launcher_ios: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/url_launcher_ios-6.4.2 @ local
+  video_player_avfoundation: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/video_player_avfoundation-2.12.1 @ local
+  webview_flutter_wkwebview: /Users/runner/work/jhentai-ios-builder/jhentai-ios-builder/ios/Flutter/ephemeral/Packages/.packages/webview_flutter_wkwebview-3.26.2 @ local
 
-resolved source packages: FlutterFramework, battery_plus, sqlite3_flutter_libs, video_player_avfoundation, device_info_plus, local_auth_darwin, just_audio, audio_session, webview_flutter_wkwebview, sqflite_darwin, FlutterGeneratedPluginSwiftPackage, permission_handler_apple, saver_gallery, pasteboard, CSQLite, url_launcher_ios, share_plus, path_provider_foundation
+resolved source packages: FlutterGeneratedPluginSwiftPackage, CSQLite, local_auth_darwin, device_info_plus, path_provider_foundation, FlutterFramework, battery_plus, permission_handler_apple, sqflite_darwin, sqlite3_flutter_libs, pasteboard, just_audio, saver_gallery, audio_session, share_plus, url_launcher_ios, video_player_avfoundation, webview_flutter_wkwebview
 Resolving dependencies...
 Downloading packages...
   _fe_analyzer_shared 67.0.0 (112.0.0 available)
@@ -389,11 +391,11 @@ The following plugins do not support Swift Package Manager for ios:
   - volume_button_override
   - wakelock_plus
 This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
-Running pod install...                                              4.4s
+Running pod install...                                           2,590ms
 Running Xcode build...                                          
-Xcode build done.                                           511.3s
-✓ Built build/ios/iphoneos/Runner.app (35.4MB)
-drwxr-xr-x  22 runner  staff  704 Dec 25 12:11 build/ios/iphoneos/Runner.app
+Xcode build done.                                           445.2s
+✓ Built build/ios/iphoneos/Runner.app (35.5MB)
+drwxr-xr-x  22 runner  staff  704 Dec 25 14:47 build/ios/iphoneos/Runner.app
 thin-payload.sh: line 24: [: eq: binary operator expected
 thin build/ios/iphoneos/Runner.app/Frameworks/DKImagePickerController.framework/DKImagePickerController
 fatal error: /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo: input file (build/ios/iphoneos/Runner.app/Frameworks/DKImagePickerController.framework/DKImagePickerController) must be a fat file when the -thin option is specified
@@ -667,4 +669,4 @@ fatal error: /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDef
   adding: Payload/Runner.app/path_provider_foundation_path_provider_foundation.bundle/PrivacyInfo.xcprivacy (deflated 40%)
   adding: Payload/Runner.app/path_provider_foundation_path_provider_foundation.bundle/Info.plist (deflated 30%)
 IPA=JHenTai_8.0.18+345_unsigned.ipa
--rw-r--r--  1 runner  staff    13M Dec 25 12:11 build/JHenTai_8.0.18+345_unsigned.ipa
+-rw-r--r--  1 runner  staff    13M Dec 25 14:47 build/JHenTai_8.0.18+345_unsigned.ipa
