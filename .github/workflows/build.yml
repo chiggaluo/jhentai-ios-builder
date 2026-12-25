@@ -22,13 +22,16 @@ jobs:
           exec > >(tee -a /tmp/ci/build.log) 2>&1
           curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-upstream.tar.gz "https://github.com/jiangtian616/JHenTai/archive/f6996bb9ef6f18a695c512b58f9d94c757d5ec52.tar.gz"
           tar -xzf /tmp/jh-upstream.tar.gz --strip-components=1
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/h9zcZWUaS4"
-          echo "dfb418c5876b64effb20be064339d3aa1b3eef4356b6743c933b9e52a137e2ba  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/jh-custom.patch.gz "https://aka.doubaocdn.com/s/TAKXQx3Eru"
+          echo "3a32e7c2d0c48d83e578ea25c726e211111eab14304305fa2638babf0374ff56  /tmp/jh-custom.patch.gz" | shasum -a 256 -c -
           gunzip -c /tmp/jh-custom.patch.gz > /tmp/jh-custom.patch
           git apply --whitespace=nowarn /tmp/jh-custom.patch
           grep -q '^version: 8.0.18+345' pubspec.yaml
           test -f lib/src/service/gallery_favorite_service.dart
           grep -q 'initialThumbnailTargetCount = 100' lib/src/pages/details/details_page_logic.dart
+          grep -q 'batchToggleMarkSelectedGalleries' lib/src/pages/base/base_page_logic.dart
+          grep -q "Icon(Icons.casino), label: 'randomPool'" lib/src/pages/layout/mobile_v2/mobile_layout_page_v2.dart
+          grep -q 'size: 24, color: Color(0xFFFF2D6F)' lib/src/widget/eh_gallery_card_state_frame.dart
           echo "Custom JHenTai source ready"
 
       - name: Setup Flutter
