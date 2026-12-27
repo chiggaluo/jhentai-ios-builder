@@ -1,0 +1,61 @@
+name: Build JHenTai HengTai v6
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v6.sh "https://aka.doubaocdn.com/s/8iOZoTxgVq"
+          bash /tmp/build-jhentai-hengtai-v6.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTaiHengTai-iOS-v6-${{ github.run_number }}
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v6-${{ github.run_number }}
+          name: JHenTai HengTai v6 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰版 v6 未签名 IPA。
+
+            - 独立 Bundle ID：top.jtmonster.jhentai.hengtai
+            - 显示名：JHenTai亨泰版，可与原版 JHenTai 共存。
+            - 修复标题词、标签词、上传者词高亮隔离。
+            - 补齐列表标签 metadata，修复标签命中不一致。
+            - 修复中文连续标题匹配和本地标签屏蔽时序。
+            - 使用 AltStore/Sideloadly 自签安装；旧数据可通过应用内备份恢复。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
