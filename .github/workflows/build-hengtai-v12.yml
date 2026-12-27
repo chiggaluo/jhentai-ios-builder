@@ -1,0 +1,62 @@
+name: Build JHenTai HengTai fused v12
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v12.sh "https://aka.doubaocdn.com/s/E7b7QUiitA"
+          bash /tmp/build-jhentai-hengtai-v12.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v12
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v12
+          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰融合版 8.0.18+351 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 导航重构：底部一级导航改为「本子 / 小说 / 音频 / 视频 / 游戏 / 我的」。
+            - 原 JHenTai 的 7 个标签（主页、搜索、快速搜索、随机抽、收藏、历史、设置）收进「本子」二级导航，漫画浏览与状态保持原样。
+            - 小说、音频、视频、游戏、我的从「亨泰中心」拿出来，与「本子」平级；点击即可在主壳内切换，状态常驻。
+            - 移动端 JHenTai 设置页移除「亨泰中心」重复入口；桌面端保留回退入口。
+            - 修复切换分区后内容高度塌缩风险，并新增顶层导航与五板块挂载回归测试。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
