@@ -1,61 +1,9 @@
-name: Build JHenTai HengTai fused v10
+name: Build JHenTai HengTai fused v10 (retired)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: read
-
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 120
+  retired:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v10.sh "https://aka.doubaocdn.com/s/R4DH2aaw6I"
-          bash /tmp/build-jhentai-hengtai-v10.sh
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-HengTai-iOS-v10
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-hengtai-v10
-          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai亨泰融合版 8.0.18+349 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai
-            - 显示名：JHenTai亨泰版
-            - App Group / Keychain：独立 .hengtai 命名空间，不覆盖原版
-            - 保留原版漫画主链路，并合入小说（书架 / 我的喜欢 / EPUB·TXT 原生阅读器 / 旧批注只读定位）、游戏资讯、视频（本地视频 / 播放器 / 画中画 / HLS 多清晰度 / 字幕 / 手势 / 我的喜爱同步）、音频（资讯 / 播放 / 收藏 / 歌词 / 下载 / 队列 / 播放历史）与统一迁移、备份能力。
-            - 旧 jasmr_local.db 结构化收藏/历史/歌单可合并进新音频库；旧目录资源、批注与下载内容支持统一迁移。
-            - 使用 AltStore / Sideloadly 等自签工具安装；支持安装后与官方原版 JHenTai 同时保留。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "Superseded by build-hengtai-v11.yml"
