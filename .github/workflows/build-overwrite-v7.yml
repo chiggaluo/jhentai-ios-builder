@@ -1,62 +1,9 @@
-name: Build JHenTai overwrite v7
+name: Build JHenTai overwrite v7 (disabled)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: read
-
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 120
+  superseded:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-overwrite-v7.sh "https://aka.doubaocdn.com/s/pej3UIfRwA"
-          bash /tmp/build-jhentai-overwrite-v7.sh
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-iOS-v7-${{ github.run_number }}
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-overwrite-v7-${{ github.run_number }}
-          name: JHenTai v7 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai 8.0.18+346 未签名 IPA（覆盖原版构建）。
-
-            - Bundle ID：top.jtmonster.jhentai（与原版一致，可直接覆盖安装并保留原数据）
-            - 显示名：JHenTai
-            - 搜索底部导航新增独立搜索板块。
-            - 标题/标签/上传者高亮隔离，中文标题关键词匹配修复。
-            - 列表标签 metadata 补齐，修复卡片偶发不高亮。
-            - 修复本地标签屏蔽仍显示问题。
-            - 使用 AltStore / Sideloadly 自签安装。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "Superseded by build-overwrite-v8.yml"
