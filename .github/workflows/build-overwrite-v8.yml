@@ -1,62 +1,9 @@
-name: Build JHenTai overwrite v8
+name: Build JHenTai overwrite v8 (retired)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: read
-
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 120
+  retired:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-overwrite-v8.sh "https://aka.doubaocdn.com/s/1OJzpkQnYz"
-          bash /tmp/build-jhentai-overwrite-v8.sh
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-iOS-v8-${{ github.run_number }}
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-overwrite-v8-${{ github.run_number }}
-          name: JHenTai v8 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai 8.0.18+347 未签名 IPA（覆盖原版构建）。
-
-            - Bundle ID：top.jtmonster.jhentai（与原版一致，可直接覆盖安装并保留原数据）
-            - 显示名：JHenTai
-            - 多选收藏/移出改为底部非模态进度小窗，浏览不中断。
-            - 失败项在队列全部完成后弹窗询问是否仅重试失败项。
-            - 后台任务进行中新选的收藏/移出会自动追加到等待队列。
-            - 包含搜索板块、标题/标签高亮隔离、metadata 补齐和本地屏蔽修复。
-            - 使用 AltStore / Sideloadly 自签安装。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "Superseded by build-overwrite-v9.yml"
