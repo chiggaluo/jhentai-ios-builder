@@ -1,62 +1,15 @@
-name: Build JHenTai HengTai fused v15
+# Retired: v15 build is superseded by build-hengtai-v16.yml.
+# Kept as manual dispatch stub only; do not trigger on push.
+name: Build JHenTai HengTai fused v15 (retired)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 120
+  retired:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: bash .github/scripts/build-jhentai-hengtai-v15.sh
-
-      - name: Upload IPA artifact
-        if: always() && steps.build.outputs.ipa_path != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-HengTai-iOS-v15
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        if: success() && steps.build.outputs.ipa_path != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-hengtai-v15
-          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - 全新 App 图标（全套 AppIcon）。
-            - 修复音频资讯/收藏顶部胶囊压到状态栏和灵动岛的问题，并统一检查其他一级板块顶部安全区。
-            - 修复 EPUB 阅读页左上角「设置」「笔记」打开黑屏。
-            - 修复 DLsite 音声/游戏资讯及详情在 iPhone 上连接失败，补齐独立系统代理刷新、重试和外链系统浏览器回退。
-            - 修复 ASMR.one 登录连接被重置，补齐官方请求头、Cookie 与显式代理路由；同步检查 Japanese ASMR 会话和代理。
-            - 修复视频资讯 Dick Drainer、IRMLAB、JAVDB、JAVLib 等原始 Dio 客户端未显式走代理导致的连接重置。
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
-            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Retired
+        run: echo "v15 is retired; use build-hengtai-v16.yml"
