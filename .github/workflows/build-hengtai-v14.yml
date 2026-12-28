@@ -1,0 +1,61 @@
+name: Build JHenTai HengTai fused v14
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v14.sh "https://aka.doubaocdn.com/s/Qce5fSllHu"
+          bash /tmp/build-jhentai-hengtai-v14.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v14
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v14
+          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 补齐小说 EPUB/TXT 原生阅读器、阅读设置、批注/书评、旧批注迁移与离线缓存。
+            - 补齐音频板块歌词、批量下载、队列、字幕库、播放器与收藏中心等能力。
+            - 补齐视频板块：四站原生资讯与缓存、统一 JAV 详情与三站状态灯、已启用片源平铺、片源管理与自定义站源、MissAV 原生浏览、JAVDB 账号快照离线读取、同步先存快照再匹配 MissAV 并同名替换清单。
+            - 我的喜爱补齐默认 2D/3D 清单、新建/重命名校验、清单搜索、随机打开详情、查看详情与从清单移除。
+            - 为主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
