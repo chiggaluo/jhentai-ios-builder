@@ -1,7 +1,5 @@
 name: Build JHenTai HengTai fused v13
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,48 +11,5 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v13.sh "https://aka.doubaocdn.com/s/Shq2QeDP5G"
-          bash /tmp/build-jhentai-hengtai-v13.sh
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-HengTai-iOS-v13
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-hengtai-v13
-          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - 修复「本子」二级菜单点击无反应、页面始终停在主页的问题：漫画区改为随导航状态重建的 builder，不再持有首次构建的静态页面。
-            - 新增二级菜单逐项切换回归测试（搜索/快速搜索/随机抽/收藏/历史/设置/主页），并保留顶层六分区与五板块布局测试。
-            - 其余顶层导航与功能与 v12 一致：一级为本子/小说/音频/视频/游戏/我的，原 JHenTai 七个标签收进本子二级导航。
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
-            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Retired
+        run: echo 'v13 retired; use build-hengtai-v14.yml'
