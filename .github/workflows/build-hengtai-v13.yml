@@ -29,7 +29,7 @@ jobs:
         id: build
         run: |
           set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v13.sh "https://aka.doubaocdn.com/s/avlp24VETx"
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v13.sh "https://aka.doubaocdn.com/s/Shq2QeDP5G"
           bash /tmp/build-jhentai-hengtai-v13.sh
 
       - name: Upload IPA artifact
@@ -48,10 +48,9 @@ jobs:
           body: |
             JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
 
-            - 修复「本子」二级导航点击无反应、页面始终停在主页的问题。
-            - 根因：漫画内容区使用预构建 Widget，二级标签切换只更新选中状态，未重新计算 7 个页面的 Offstage 显隐。
-            - 现改为按当前二级标签动态构建漫画内容，并新增逐一点击 7 个二级标签验证页面内容切换的回归测试。
-            - 一级导航仍为「本子 / 小说 / 音频 / 视频 / 游戏 / 我的」。
+            - 修复「本子」二级菜单点击无反应、页面始终停在主页的问题：漫画区改为随导航状态重建的 builder，不再持有首次构建的静态页面。
+            - 新增二级菜单逐项切换回归测试（搜索/快速搜索/随机抽/收藏/历史/设置/主页），并保留顶层六分区与五板块布局测试。
+            - 其余顶层导航与功能与 v12 一致：一级为本子/小说/音频/视频/游戏/我的，原 JHenTai 七个标签收进本子二级导航。
             - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
             - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
           files: ${{ steps.build.outputs.ipa_path }}
