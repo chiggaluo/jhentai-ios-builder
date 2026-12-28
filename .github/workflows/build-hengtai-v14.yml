@@ -27,12 +27,10 @@ jobs:
 
       - name: Build unsigned IPA
         id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v14.sh "https://aka.doubaocdn.com/s/Qce5fSllHu"
-          bash /tmp/build-jhentai-hengtai-v14.sh
+        run: bash .github/scripts/build-jhentai-hengtai-v14.sh
 
       - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
         uses: actions/upload-artifact@v4
         with:
           name: JHenTai-HengTai-iOS-v14
@@ -41,6 +39,7 @@ jobs:
           retention-days: 14
 
       - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-build-hengtai-v14
