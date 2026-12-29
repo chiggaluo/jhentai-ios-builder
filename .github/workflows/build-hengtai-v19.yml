@@ -1,0 +1,64 @@
+name: Build JHenTai HengTai fused v19
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v19.sh "https://aka.doubaocdn.com/s/vVEys7cmYy"
+          bash /tmp/build-jhentai-hengtai-v19.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v19
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v19
+          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - ASMR.one 详情作品页补齐 /api/tracks/:id 资源文件树：详情 children 为空时自动读取真实文件列表，显示文件夹/音频文件与逐个播放按钮；文件区为空时提供重新获取；详情播放队列同步使用该文件树。
+            - 视频资讯新增 DickDrainers 与 IRMLAB 专用抓取解析：按原版页面 DOM 提取 DickDrainers 官方导览卡片与全部懒加载预览图，以及 IRMLAB 全作品列表、厂牌/发售日/标签和 releasedate_2.php 等下一页。
+            - JAVDB / JavLib 资讯页新增「CF验证」按钮与 Cloudflare 验证空状态入口：打开应用内可见验证页，通过验证后自动保存 cf_clearance 等 Cookie 与 User-Agent，返回自动刷新；资讯请求、详情补全、JavLib 元数据、跨源状态检测、JAVDB 清单同步及隐藏 WebView 抓取桥均复用并更新持久化 Cookie。
+            - 验证页支持重新加载、清除旧验证、系统浏览器打开。
+            - 保留 v18：小说「上一张图片」默认收起、音频迷你播放器左右滑动贴边收起、音频预取/缓存/直链复用加速、DLsite 音频详情 1:1 布局与三源状态按钮、原版 iPhone 系统代理与隐藏 WebView 网络兜底。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
