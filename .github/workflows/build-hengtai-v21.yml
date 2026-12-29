@@ -1,4 +1,5 @@
 name: Build JHenTai HengTai fused v21
+# retry after CI test stage failure
 on:
   push:
     branches: [main]
