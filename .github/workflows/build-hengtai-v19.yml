@@ -11,7 +11,7 @@ permissions:
 jobs:
   ios:
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - name: Checkout builder
         uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
         id: build
         run: |
           set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v19.sh "https://aka.doubaocdn.com/s/vVEys7cmYy"
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v19.sh "https://aka.doubaocdn.com/s/J6XeUrEJpR"
           bash /tmp/build-jhentai-hengtai-v19.sh
 
       - name: Upload IPA artifact
