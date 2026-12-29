@@ -1,0 +1,76 @@
+name: Build JHenTai HengTai fused v22
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 150
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v22.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v22.sh "https://aka.doubaocdn.com/s/3n1q2OgkMU"; then
+              if bash -n /tmp/build-jhentai-hengtai-v22.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v22.sh
+          bash -n /tmp/build-jhentai-hengtai-v22.sh
+          bash /tmp/build-jhentai-hengtai-v22.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v22
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v22
+          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 音频「收藏」页面按原版亨泰之神重做：纵向胶囊标签外壳、星级分类卡片与精确星级筛选、搜索及收藏/播放列表范围筛选。
+            - 「One+J全清单」恢复 DLsite 收藏入口、ASMR.one 同步卡片、播放列表卡片分页；歌单详情补齐仅jasmr本地条目、双来源添加作品与移除作品。
+            - 「仅jasmr」恢复进度/分类/评分筛选与网格卡片；「已下载」改为按作品分组的封面网格，支持批量删除、搜索和排序。
+            - 收藏三级标签栏改为正常纵向累加布局，位于二级导航下方，不再悬浮遮挡内容。
+            - 收藏页标签显示与排序设置移到音频设置内可直接打开。
+            - 保留 v21 的 Japanese ASMR 卡片社团/CV、远程歌单元数据、迷你播放器贴边收起、Dick Drainers 单列卡片、JAVDB 登录与快照，以及 v19 的 Cloudflare 验证与 Cookie 持久化。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
