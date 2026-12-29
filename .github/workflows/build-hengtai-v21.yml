@@ -1,0 +1,79 @@
+name: Build JHenTai HengTai fused v21
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 150
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v21.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v21.sh "https://aka.doubaocdn.com/s/V3wj69w8af"; then
+              if bash -n /tmp/build-jhentai-hengtai-v21.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v21.sh
+          bash -n /tmp/build-jhentai-hengtai-v21.sh
+          bash /tmp/build-jhentai-hengtai-v21.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v21
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v21
+          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - Japanese ASMR 浏览卡片底部改为展示抓取后的社团名称与 CV：按 RJ 号补抓 DLsite 轻量元数据（内存缓存、并发复用），抓取失败回退站点列表字段；网格与列表布局同步适配。
+            - 音频「收藏」精简：移除同步按钮旁冗余说明，压缩筛选区；子标签改名为「星级分类」「One+J全清单」「仅jasmr」。
+            - 「One+J全清单」接入 ASMR.one 远程歌单：展示封面、作者、数量、描述与「我喜欢的」系统歌单，支持歌单详情、列表/网格、星级筛选、随机播放、刷新、创建/编辑/删除、按 RJ 添加作品及移除作品，并持久化歌单元数据与作品顺序。
+            - 音频主板块底部迷你播放器支持左右滑动贴边收起、点按把手恢复。
+            - 视频 Dick Drainers 资讯页改为原版单列大卡片：16:9 主封面、横排全部剧照预览、标题/日期/时长/演员/标签、详情按钮与图集全屏翻页缩放。
+            - 视频资讯与音频播放页子板块选中项增加主题主色高亮。
+            - JAVDB 登录与账号清单按原版迁移：应用内登录页、自动抓取「我想看的」「我看过的」「收藏清单」「自建清单」及全部作品，清单目录与快照持久化，失败不覆盖旧数据。
+            - 保留 v19：ASMR.one 详情 /api/tracks/:id 文件树、DickDrainers/IRMLAB 解析、JAVDB/JavLib Cloudflare 验证页与 Cookie 持久化。
+            - 保留 v18：小说「上一张图片」默认收起、音频播放加速与预取缓存。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
