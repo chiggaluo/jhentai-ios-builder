@@ -1,0 +1,74 @@
+name: Build JHenTai HengTai fused v23
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 150
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v23.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v23.sh "https://aka.doubaocdn.com/s/9OEnjl43Bz"; then
+              if bash -n /tmp/build-jhentai-hengtai-v23.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v23.sh
+          bash -n /tmp/build-jhentai-hengtai-v23.sh
+          bash /tmp/build-jhentai-hengtai-v23.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v23
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v23
+          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
+          body: |
+            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 音频「收藏」第二标签改名为「播放列表」，直接展示 ASMR.one 同步后登记到本地的歌单（含同步作品数与本地追加数），切页或下拉刷新自动更新。
+            - ASMR.one 同步歌单自动物化为本地歌单，Japanese ASMR 详情页「加入歌单」可识别并追加条目；纯本地歌单新增详情页，支持查看、移除、重命名与删除。
+            - 保留 v22 音频收藏页整体重做（星级分类、已下载、字幕库、仅jasmr）及纵向累加导航布局。
+            - 保留 v21 的 Japanese ASMR 卡片社团/CV、远程歌单元数据、迷你播放器贴边收起、Dick Drainers 单列卡片、JAVDB 登录与快照，以及 v19 的 Cloudflare 验证与 Cookie 持久化。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
