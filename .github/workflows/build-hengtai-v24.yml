@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+# retry after one flaky test
 
 permissions:
   contents: write
