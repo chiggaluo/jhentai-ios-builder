@@ -1,64 +1,15 @@
-name: Build JHenTai HengTai fused v17
+# Retired: v17 build is superseded by build-hengtai-v18.yml.
+# Kept as manual dispatch stub only; do not trigger on push.
+name: Build JHenTai HengTai fused v17 (retired)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 120
+  retired:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v17.sh "https://aka.doubaocdn.com/s/zm6VVu4Fj8"
-          bash /tmp/build-jhentai-hengtai-v17.sh
-
-      - name: Upload IPA artifact
-        if: always() && steps.build.outputs.ipa_path != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-HengTai-iOS-v17
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        if: success() && steps.build.outputs.ipa_path != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-hengtai-v17
-          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - 照搬「亨泰之神」原版 iOS 系统代理：通过 CFNetwork 原生通道读取 HTTP/HTTPS 系统代理，并在启动时启用全局 HttpOverrides，修复 DLsite、ASMR.one 登录、Japanese ASMR 和视频资讯仍直连被重置的问题。
-            - Japanese ASMR：移植原版隐藏 WebView 抓取桥与广告拦截，Cloudflare 拦截时自动复用验证后的浏览器会话。
-            - 视频资讯：Dick Drainer、IRMLAB、JAVDB、JAVLib 直连 403/Cloudflare/连接失败时自动切换隐藏 WebView 抓取。
-            - DLsite：按 HTTP/HTTPS 系统代理变化重建连接池，失败后自动重试；保留应用内外链打开兜底。
-            - 保留 v16 全部改进：小说默认首页且排一级导航第一位、本子第二位；全局「模糊 / 清晰」按钮默认模糊；新 App 图标、顶部安全区、EPUB 设置/笔记修复。
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
-            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Retired
+        run: echo "v17 is retired; use build-hengtai-v18.yml"
