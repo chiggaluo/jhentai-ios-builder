@@ -1,63 +1,15 @@
-name: Build JHenTai HengTai fused v18
+# Retired: v18 build is superseded by build-hengtai-v19.yml.
+# Kept as manual dispatch stub only; do not trigger on push.
+name: Build JHenTai HengTai fused v18 (retired)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 120
+  retired:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/build-jhentai-hengtai-v18.sh "https://aka.doubaocdn.com/s/zUkz5dUtSC"
-          bash /tmp/build-jhentai-hengtai-v18.sh
-
-      - name: Upload IPA artifact
-        if: always() && steps.build.outputs.ipa_path != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-HengTai-iOS-v18
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        if: success() && steps.build.outputs.ipa_path != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-hengtai-v18
-          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - EPUB/小说阅读页打开时，「上一张图片」悬浮面板默认收起，点按右上角按钮再展开。
-            - 音频全局悬浮迷你播放器支持左滑/右滑收起到屏幕左右边缘，只保留可点击展开的箭头把手。
-            - 音频点击播放提速：列表首屏静默预取播放地址、解析队列短时缓存与并发合并、JASMR 详情/列表 HTML 缓存、JASMR 详情页复用已加载音频直链并立即打开播放器，以及 just_audio 边加载边请求播放。
-            - 保留 v17 全部修复：DLsite 音频详情 1:1 布局、绿色跨源按钮直达详情播放页、预览图不裁剪、ASMR.one/JASMR/DLsite 三源红绿状态、本地收藏/评分、原版 iPhone 系统代理与隐藏 WebView 抓取兜底。
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
-            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Retired
+        run: echo "v18 is retired; use build-hengtai-v19.yml"
