@@ -1,74 +1,9 @@
-name: Build JHenTai HengTai fused v29
+name: Retired JHenTai HengTai v29
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: read
-
 jobs:
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 150
+  retired:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Build unsigned IPA
-        id: build
-        run: |
-          set -euo pipefail
-          rm -f /tmp/build-jhentai-hengtai-v29.sh
-          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            echo "Downloading build script, attempt ${attempt}"
-            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v29.sh "https://aka.doubaocdn.com/s/2EdowUsWsi"; then
-              if bash -n /tmp/build-jhentai-hengtai-v29.sh; then
-                break
-              fi
-            fi
-            sleep 5
-          done
-          test -s /tmp/build-jhentai-hengtai-v29.sh
-          bash -n /tmp/build-jhentai-hengtai-v29.sh
-          bash /tmp/build-jhentai-hengtai-v29.sh
-
-      - name: Upload IPA artifact
-        if: always() && steps.build.outputs.ipa_path != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: JHenTai-HengTai-iOS-v29
-          path: ${{ steps.build.outputs.ipa_path }}
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish IPA to Release
-        if: success() && steps.build.outputs.ipa_path != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-build-hengtai-v29
-          name: JHenTai亨泰融合版 ${{ steps.build.outputs.ipa_name }}
-          body: |
-            JHenTai亨泰融合版 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - JASMR 浏览界面新增本地收藏高亮：已收藏作品显示红色边框、桃心和「已收藏」标记，从详情页返回后立即刷新。
-            - 修复 JASMR 浏览网格封面被裁剪：按 4:3 原封面比例完整显示（BoxFit.contain），不裁剪原图。
-            - 保留 v28 的 DLsite 本地收藏页多列网格布局及每张卡片下方来源状态。
-            - 保留 v27 的 JASMR 播放列表/章节来源、CV 清理与补全、DLsite 清晰原图图集和原页试听音频列表。
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：JHenTai亨泰版。
-            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
-          files: ${{ steps.build.outputs.ipa_path }}
-          prerelease: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo 'v29 workflow retired; use build-hengtai-v30.yml'
