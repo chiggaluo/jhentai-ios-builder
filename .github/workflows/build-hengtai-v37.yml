@@ -1,0 +1,76 @@
+name: Build JHenTai HengTai fused v37
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 150
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v37.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v37.sh "https://aka.doubaocdn.com/s/LKaReu8W2z"; then
+              if bash -n /tmp/build-jhentai-hengtai-v37.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v37.sh
+          bash -n /tmp/build-jhentai-hengtai-v37.sh
+          bash /tmp/build-jhentai-hengtai-v37.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v37
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v37
+          name: ♾️hentai ${{ steps.build.outputs.ipa_name }}
+          body: |
+            ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 音频详情页评分与备注：ASMR.one 有页面且已登录时同步到在线账号（含 review_text），没有页面时保存到本地；DLsite、ASMR.one、JASMR 三详情页口径一致。
+            - 详情页收藏优先加入 ASMR.one 在线「我喜欢的」，无在线资源时使用 JASMR 本地收藏，均无资源时明确提示；长按迁移本地收藏时保留评分与备注。
+            - 资讯浏览、播放浏览、本地收藏、播放清单与收藏清单等音频列表卡片显示社团与 CV，社团使用设置中的紫色、CV 使用设置中的绿色自定义颜色。
+            - 修复本地歌单/同步歌单条目同时存在多套 payload 时社团与 CV 丢失的问题，并兼容列表型 CV 与缺失 id。
+            - 来源状态语义统一为绿色可收录、红色未找到、灰色检测中/暂不可用；Japanese ASMR 缩写为 JASMR，来源检测并发与详情高优先级复用缓存继续保留。
+            - 同步包含视频发现页、小说阅读、导航、网络代理、备份迁移等既有累计改动。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
