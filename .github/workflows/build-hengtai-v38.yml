@@ -32,7 +32,7 @@ jobs:
           rm -f /tmp/build-jhentai-hengtai-v38.sh
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             echo "Downloading build script, attempt ${attempt}"
-            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v38.sh "https://aka.doubaocdn.com/s/sXbmvzg9tM"; then
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v38.sh "https://aka.doubaocdn.com/s/H2YqCuuHwq"; then
               if bash -n /tmp/build-jhentai-hengtai-v38.sh; then
                 break
               fi
@@ -61,7 +61,7 @@ jobs:
           body: |
             ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
 
-            - JASMR 详情页点击「ASMR.one · 有收录 · 点按转存收藏」成功后，自动取消该作品原来的 JASMR 本地收藏，避免同时留在本地收藏与 ASMR.one「我喜欢的」。
+            - 修复 JASMR 详情页绿色「转存收藏」按钮成功后未取消 JASMR 本地收藏的问题；转存目标为 ASMR.one 系统「我喜欢的」播放列表。
             - 音频详情页评分与备注：ASMR.one 有页面且已登录时同步到在线账号（含 review_text），没有页面时保存到本地；DLsite、ASMR.one、JASMR 三详情页口径一致。
             - 详情页收藏优先加入 ASMR.one 在线「我喜欢的」，无在线资源时使用 JASMR 本地收藏，均无资源时明确提示；长按迁移本地收藏时保留评分与备注。
             - 资讯浏览、播放浏览、本地收藏、播放清单与收藏清单等音频列表卡片显示社团与 CV，社团使用设置中的紫色、CV 使用设置中的绿色自定义颜色。
