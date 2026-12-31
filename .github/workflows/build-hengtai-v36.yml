@@ -1,0 +1,75 @@
+name: Build JHenTai HengTai fused v36
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 150
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v36.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v36.sh "https://aka.doubaocdn.com/s/dMMhkmiGU8"; then
+              if bash -n /tmp/build-jhentai-hengtai-v36.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v36.sh
+          bash -n /tmp/build-jhentai-hengtai-v36.sh
+          bash /tmp/build-jhentai-hengtai-v36.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v36
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v36
+          name: ♾️hentai ${{ steps.build.outputs.ipa_name }}
+          body: |
+            ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 视频「播放」页按原版亨泰之神发现页重构：顶部显示 Hanime1 / MissAV / Pornhub / SpankBang / XVideos 片源、添加/管理片源按钮与搜索按钮。
+            - 在片源管理里开关内置片源、添加或删除自定义片源后，播放页顶部片源列表实时同步增减。
+            - 补齐分类标签与左右滑动切换、继续观看卡片、双列作品网格、共 1 集角标、下拉刷新、加载更多和封面 100%–250% 缩放浮层。
+            - 新增 Hanime1 分类/搜索/详情解析及 Pornhub、XVideos、SpankBang 列表与播放地址解析；MissAV 复用统一详情页，自定义源复用通用解析。
+            - 同步包含三种音频作品详情页统一三格状态区、评分/歌单/本地收藏交互修复等累计改动。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
