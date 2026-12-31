@@ -1,7 +1,5 @@
-name: Build JHenTai HengTai fused v33
+name: Build JHenTai HengTai fused v33 (retired, manual only)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -60,13 +58,6 @@ jobs:
           name: ♾️hentai ${{ steps.build.outputs.ipa_name }}
           body: |
             ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
-
-            - 音频搜索结果的 Japanese ASMR 卡片即使只带 post_xxx 编号、没有 RJ 号，也会按规范化标题或原始链接匹配本地收藏。
-            - 已收藏作品在搜索结果中会显示红色外框、桃心与「已收藏」徽标，并与偏好命中绿框区分。
-            - 收藏或取消收藏后，搜索结果卡片会实时刷新。
-            - 保留 v32 的「♾️hentai」显示名、新方形图标、设置页按名称搜索、搜索结果大板块/小板块归属标签及收藏偏好外框颜色入口。
-            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
-            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
           files: ${{ steps.build.outputs.ipa_path }}
           prerelease: true
           fail_on_unmatched_files: true
