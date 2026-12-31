@@ -32,7 +32,7 @@ jobs:
           rm -f /tmp/build-jhentai-hengtai-v40.sh
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             echo "Downloading build script, attempt ${attempt}"
-            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v40.sh "https://aka.doubaocdn.com/s/3fqNVRUjwT"; then
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v40.sh "https://aka.doubaocdn.com/s/DASKMvOkDz"; then
               if bash -n /tmp/build-jhentai-hengtai-v40.sh; then
                 break
               fi
@@ -61,11 +61,15 @@ jobs:
           body: |
             ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
 
-            - 修复 JASMR 资源检测与搜索误判：仅接受 JASMR 真正作品页，拒绝站内搜索/外链跳转页；列表只从标题、链接和明确 RJ Code 元数据取编号，仅靠摘要命中时再打开详情页以权威 RJ 二次核对。
+            - 修复 JASMR 资源检测与搜索误判：仅接受 JASMR 真正作品页，拒绝站内搜索/外链跳转页；列表只从标题、链接和明确 `RJ Code:` 元数据取编号，仅靠摘要命中时再打开详情页以权威 RJ 二次核对。
             - 过滤 JASMR 搜索无结果页中的侧栏/推荐卡片以及指向 DLsite 的站外条目；按 RJ 搜索时只保留该 RJ 的 JASMR 作品。
             - 视频板块网络修复：IRMLAB / JAVDB / JAVLib / Hanime1 / MissAV 与欧美片源统一站点会话、Cookie、UA、超时与隐藏 WebView 兜底；Cloudflare 红色错误时自动清理旧会话并重建验证页；修正 MissAV 域名与播放解析。
             - 游戏资讯浏览页长按/右键作品可标记或取消标记，并保留评价与兴趣偏好入口。
             - 音频详情页收藏清单横条支持 ASMR.one 在线清单与本机清单：ASMR.one 无收录的 JASMR 作品自动走本地收藏/本地清单加入、移动、移除，并显示本地已收藏。
+            - 修复 JASMR 音频版 HLS（m3u8）无法播放：仅识别音频版流并排除视频版；补充音频 HLS 回归测试。
+            - Japanese ASMR Cloudflare 验证改为手动保存，页面加载成功不再自动判定通过；保存前校验放行 Cookie。
+            - DLsite 音声详情评分栏同步读取 ASMR.one 在线及本地评分，已评分时显示绿色。
+            - ASMR.one 详情页「其他语言版本」按在线收藏/播放列表/标记、本地标记/评分/歌单及语言版本家族动态显示绿色或红色，并统计已收藏的其他语言版本数量。
             - 修复下载中心暂停续传测试的分块缓冲假设，补充 JASMR 误判回归测试。
             - 保留此前全部音频/视频/小说/导航/代理/备份迁移累计改动。
             - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
