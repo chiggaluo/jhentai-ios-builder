@@ -1,0 +1,75 @@
+name: Build JHenTai HengTai fused v44
+on:
+  push:
+    branches: [build-hengtai-v44]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 150
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v44.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v44.sh "https://aka.doubaocdn.com/s/5EwGgxb0py"; then
+              if bash -n /tmp/build-jhentai-hengtai-v44.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v44.sh
+          bash -n /tmp/build-jhentai-hengtai-v44.sh
+          bash /tmp/build-jhentai-hengtai-v44.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v44
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v44
+          name: ♾️hentai ${{ steps.build.outputs.ipa_name }}
+          body: |
+            ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存）。
+
+            - 修复 JASMR 首页仍显示「暂无音频作品」：列表与详情改用宽松的站内域名判定，增强文章卡片多容器解析；同时修复页面主容器含 has-sidebar/with-sidebar 类名时把整页作品误当侧栏全部过滤的问题。
+            - 修复 JAVLib 内置网页通过 Cloudflare 后回软件刷新仍失败：内置网页改用与验证页相同的 InAppWebView 环境，每 2 秒及加载完成时捕获并持久化 Cookie（含 HttpOnly cf_clearance）与 UA，同步请求串行排队，返回前等待最后一次会话保存完成，再重建隐藏 WebView 会话并自动刷新资讯页。
+            - 修复 JASMR 应用内全屏播放器、底部迷你播放器暂停/播放按钮无反应：队列以播放内核真实 playing 状态判断暂停/继续，不再被滞后状态流误导；点击后立即同步全屏、迷你播放器和系统媒体控制状态，暂停后继续不重新加载音源；新增全屏与迷你按钮真实点击回归测试。
+            - 保留音频详情标题/作品介绍翻译按钮与小说三套翻译源选择（Google / Azure Bing / Yandex）。
+            - 保留 v40 及此前全部音频、视频、小说、导航、代理、备份迁移累计改动。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
