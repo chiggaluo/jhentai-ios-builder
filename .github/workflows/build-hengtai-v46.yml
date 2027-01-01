@@ -1,4 +1,4 @@
-name: Build JHenTai HengTai fused v47
+name: Build JHenTai HengTai fused v48
 on:
   push:
     branches: [build-hengtai-v46]
@@ -35,25 +35,25 @@ jobs:
         id: build
         run: |
           set -euo pipefail
-          rm -f /tmp/build-jhentai-hengtai-v47.sh
+          rm -f /tmp/build-jhentai-hengtai-v48.sh
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             echo "Downloading build script, attempt ${attempt}"
-            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v47.sh "https://aka.doubaocdn.com/s/rmn8kPbRk3"; then
-              if bash -n /tmp/build-jhentai-hengtai-v47.sh; then
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v48.sh "https://aka.doubaocdn.com/s/W8bpP6dFpd"; then
+              if bash -n /tmp/build-jhentai-hengtai-v48.sh; then
                 break
               fi
             fi
             sleep 5
           done
-          test -s /tmp/build-jhentai-hengtai-v47.sh
-          bash -n /tmp/build-jhentai-hengtai-v47.sh
-          bash /tmp/build-jhentai-hengtai-v47.sh
+          test -s /tmp/build-jhentai-hengtai-v48.sh
+          bash -n /tmp/build-jhentai-hengtai-v48.sh
+          bash /tmp/build-jhentai-hengtai-v48.sh
 
       - name: Upload IPA artifact
         if: always() && steps.build.outputs.ipa_path != ''
         uses: actions/upload-artifact@v4
         with:
-          name: JHenTai-HengTai-iOS-v47
+          name: JHenTai-HengTai-iOS-v48
           path: ${{ steps.build.outputs.ipa_path }}
           if-no-files-found: error
           retention-days: 14
@@ -62,12 +62,12 @@ jobs:
         if: success() && steps.build.outputs.ipa_path != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ios-build-hengtai-v47
+          tag_name: ios-build-hengtai-v48
           name: ♾️hentai ${{ steps.build.outputs.ipa_name }}
           body: |
-            ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存；v47）。
+            ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存；v48）。
 
-            - 在 v46 基础上升级：音频板块「JASMR 本地收藏清单」长按进入多选模式，右下角提供「全选/取消全选」「删除所选项」「移动到…（批量移动到另一个本地收藏夹）」；移除原有长按清除状态/评分/分类等菜单功能。
+            - 音频板块「JASMR 本地收藏清单」长按进入多选模式，右下角提供「全选/取消全选」「删除所选项」「移动到…（仅列出其他本地收藏夹）」，移除原有长按清除状态/评分/分类等菜单功能。
             - 视频板块「资讯」页新增「小果影视」入口，完整复刻小果影视 app-v2.0.6-118：发现 / 搜索 / 详情 / 选集 / 播放 / 追剧 / 观看记录 / 下载 / 站源模块管理 / 备份迁移与设置。
             - 内嵌小果 Go 原生核心（DuanjuCore FFI）、官方内置「红果」站源模块 1.0.9、小果定制 media_kit_video 与 VideoToolbox 原始帧 Mpv 后端。
             - 一口气内置 23 个小果站源：红果 + 19 个公开站源（含 MissAV、Hanime1、泰圈、爱看机器人、青空等）+ 自制 IRMLAB（封面/简介/评分/演职员/搜索）、Pornhub（分类/搜索/详情/播放解析/多清晰度）、DickDrainers（封面/多图预览/演员标签/详情）。
