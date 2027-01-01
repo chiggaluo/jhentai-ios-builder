@@ -1,4 +1,4 @@
-# retry: v41 build after transient widget test timeout
+# v41: serialize CI tests to avoid parallel timing flakes
 name: Build JHenTai HengTai fused v41
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
           rm -f /tmp/build-jhentai-hengtai-v41.sh
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             echo "Downloading build script, attempt ${attempt}"
-            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v41.sh "https://aka.doubaocdn.com/s/yIgKjomsGV"; then
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v41.sh "https://aka.doubaocdn.com/s/Vl6bV8WnUY"; then
               if bash -n /tmp/build-jhentai-hengtai-v41.sh; then
                 break
               fi
