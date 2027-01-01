@@ -32,7 +32,7 @@ jobs:
           rm -f /tmp/build-jhentai-hengtai-v41.sh
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             echo "Downloading build script, attempt ${attempt}"
-            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v41.sh "https://aka.doubaocdn.com/s/GfOUqqmUP4"; then
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v41.sh "https://aka.doubaocdn.com/s/yIgKjomsGV"; then
               if bash -n /tmp/build-jhentai-hengtai-v41.sh; then
                 break
               fi
@@ -65,6 +65,7 @@ jobs:
             - 修复 JASMR 音频版 HLS 播放时播放/暂停失效：播放中缓冲不再被误判为加载中，应用内按钮与系统媒体控件状态一致，暂停/继续可正常响应；just_audio 的 play Future 不再长时间悬挂。
             - 音频详情页（ASMR.one / Japanese ASMR / DLsite）标题右侧新增翻译按钮，标题与作品介绍均支持原文/译文切换、收起/显示与重新翻译。
             - 音频详情翻译改用小说板块三套翻译源（Google / Azure Bing / Yandex），共用「音频 → 我的 → 偏好设置 → 翻译源 / 翻译目标语言」设置。
+            - 修复 DLsite 本地收藏异步写入与测试收尾竞态，等待写入落盘后再关闭数据库。
             - 补充 JASMR 首页解析、详情标题/简介翻译与播放控制回归测试。
             - 保留 v40 及此前全部音频/视频/小说/导航/代理/备份迁移累计改动。
             - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
