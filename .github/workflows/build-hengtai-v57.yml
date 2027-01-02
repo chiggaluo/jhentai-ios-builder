@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
   actions: read
+  issues: write
 
 jobs:
   ios:
@@ -47,7 +48,17 @@ jobs:
           done
           test -s /tmp/build-jhentai-hengtai-v57.sh
           bash -n /tmp/build-jhentai-hengtai-v57.sh
-          bash /tmp/build-jhentai-hengtai-v57.sh
+          bash /tmp/build-jhentai-hengtai-v57.sh 2>&1 | tee /tmp/build-v57.log
+
+      - name: Report failure log
+        if: failure() && steps.build.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f /tmp/build-v57.log ]; then
+            tail -n 300 /tmp/build-v57.log > /tmp/build-v57-tail.txt
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "v57 build failed log ${{ github.run_number }}" --body-file /tmp/build-v57-tail.txt || true
+          fi
 
       - name: Upload IPA artifact
         if: always() && steps.build.outputs.ipa_path != ''
