@@ -1,0 +1,83 @@
+name: Build JHenTai HengTai fused v52
+on:
+  push:
+    branches: [build-hengtai-v52]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ios:
+    runs-on: macos-26-intel
+    timeout-minutes: 300
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: 'stable'
+          cache: true
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.10'
+          cache: false
+
+      - name: Build unsigned IPA
+        id: build
+        run: |
+          set -euo pipefail
+          rm -f /tmp/build-jhentai-hengtai-v52.sh
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            echo "Downloading build script, attempt ${attempt}"
+            if curl -fL --http1.1 --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 180 -o /tmp/build-jhentai-hengtai-v52.sh "https://aka.doubaocdn.com/s/MkEUqVhcBM"; then
+              if bash -n /tmp/build-jhentai-hengtai-v52.sh; then
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test -s /tmp/build-jhentai-hengtai-v52.sh
+          bash -n /tmp/build-jhentai-hengtai-v52.sh
+          bash /tmp/build-jhentai-hengtai-v52.sh
+
+      - name: Upload IPA artifact
+        if: always() && steps.build.outputs.ipa_path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-HengTai-iOS-v52
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: success() && steps.build.outputs.ipa_path != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-hengtai-v52
+          name: ♾️hentai ${{ steps.build.outputs.ipa_name }}
+          body: |
+            ♾️hentai 8.0.18+352 未签名 IPA（独立身份，可与原版 JHenTai 共存；v52）。
+
+            本版修复项：
+            - 视频板块整体切换为小果影视「发现」+ 顶部片源按钮（含我的喜爱），移除小果内置安全眼镜，模糊/清晰统一跟随 ♾️hentai 软件层设置；片源支持在设置中手动调整顺序，自动换行完整展示。
+            - 内嵌小果 Go 原生核心整体同步 guoapp 2.0.7（模块接口 v2、动态域名、重定向、HLS 广告过滤、MP4 Range、缓存回放等），Hanime1 / MissAV 播放优先走内嵌小果模块链；修复 Hanime1 未返回 MP4 地址、MissAV 默认域名与搜索路径。
+            - 「我的喜爱」分为三次元（JAVDB 离线快照收藏清单，随机播放/列表播放/详情播放走 MissAV）与二次元（2D/3D 分类，走 Hanime1）；JAVDB / JAVLib / MissAV 作品详情统一展示标题、番号、导演、社团、系列、女优、发售时间，标题剥离番号，字段可点击跳转 JAVLib 对应分类搜索。
+            - 音频 JASMR 浏览列表：已加入本地收藏/播放清单的作品显示红色桃心与红框，并在加入/返回后即时刷新。
+            - 音频 JASMR 来源检测：只有同时通过真实作品页、详情权威 RJ、可用音频且章节非空校验才判为收录；仅爬到 DLsite 信息的页面不再误标绿色或显示无播放列表的假结果。
+            - 保留 v51 全部能力，包括小果影视完整页面与 23 个内置站源、VideoToolbox 原始帧 Mpv 后端、系统媒体控制等。
+            - 主 Bundle ID：top.jtmonster.jhentai.hengtai；显示名：♾️hentai。
+            - 使用 AltStore / Sideloadly 等自签工具安装；可与官方原版 JHenTai 同时保留。
+          files: ${{ steps.build.outputs.ipa_path }}
+          prerelease: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
